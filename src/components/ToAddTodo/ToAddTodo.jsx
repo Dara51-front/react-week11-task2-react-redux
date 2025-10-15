@@ -1,31 +1,32 @@
-import { useContext, useState } from "react";
 import styles from "./ToAddTodo.module.css";
-import { AppContext } from "../../context.jsx";
+import { useSelector } from "react-redux";
+import {
+  selectIsFull,
+  selectNewTodoText,
+  selectTodoList,
+} from "../../selectors";
+import { useDispatch } from "react-redux";
+import { SET_IS_FULL, SET_NEW_TODO_TEXT, toAddTodo } from "../../actions.js";
 
 export const ToAddTodo = () => {
-  const [newTodoText, setNewTodoText] = useState("");
-  const [isFull, setisFull] = useState(true);
-  const { toAddTodo } = useContext(AppContext);
+  const newTodoText = useSelector(selectNewTodoText);
+  const isFull = useSelector(selectIsFull);
+  const todoList = useSelector(selectTodoList);
+
+  const dispatch = useDispatch();
 
   const onAddTodoChange = (event) => {
     event.preventDefault();
-    setNewTodoText(event.target.value);
+    dispatch(SET_NEW_TODO_TEXT(event.target.value));
     if (event.target.value) {
-      setisFull(false);
+      dispatch(SET_IS_FULL(false));
     } else if (!event.target.value || event.target.value === "") {
-      setisFull(true);
+      dispatch(SET_IS_FULL(true));
     }
   };
 
-  const onCleanAddInputBlur = () => {
-    setNewTodoText("");
-    setisFull(true);
-  };
-
   const onTodoAddClick = () => {
-    toAddTodo(newTodoText).then(() => {
-      onCleanAddInputBlur();
-    });
+    dispatch(toAddTodo(newTodoText, todoList));
   };
 
   return (
